@@ -1,0 +1,297 @@
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@200;300;400;500;600;700;800&family=JetBrains+Mono:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,700;1,400&display=swap');
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ═══ DESIGN TOKENS ═══ */
+:root {
+  --acc: #e8366a; --acc2: #ff6b9d; --acc3: rgba(232,54,106,.12);
+  --blue: #3b82f6; --blue2: #60a5fa; --cyan: #06b6d4;
+  --green: #10b981; --amber: #f59e0b; --purple: #8b5cf6; --coral: #f97316;
+  --fh: 'Sora', sans-serif; --fm: 'JetBrains Mono', monospace;
+  --fp: 'Playfair Display', serif;
+  --r: 14px; --rl: 20px; --rxl: 28px;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ── DARK THEME ── */
+.dark, [data-theme="dark"] {
+  --bg: #020810; --bg1: #040c1a; --bg2: #061020;
+  --sf: rgba(255,255,255,.042); --sf2: rgba(255,255,255,.075); --sf3: rgba(255,255,255,.12);
+  --bd: rgba(255,255,255,.08); --bd2: rgba(255,255,255,.14); --bd3: rgba(255,255,255,.22);
+  --tx: #e2edff; --tx2: rgba(172,205,255,.58); --tx3: rgba(120,165,255,.32);
+  --card: rgba(4,10,22,.65); --sbar: rgba(4,8,18,.8); --topbar: rgba(4,8,18,.7);
+  --inp: rgba(255,255,255,.055); --sc: rgba(255,255,255,.09);
+  --sh: 0 8px 32px rgba(0,0,0,.45);
+  --shc: 0 0 0 1px rgba(255,255,255,.055), 0 24px 48px rgba(0,0,0,.35);
+}
+
+/* ── LIGHT THEME ── */
+.light, [data-theme="light"] {
+  --bg: #eef2ff; --bg1: #e4eaf8; --bg2: #d8e2f4;
+  --sf: rgba(255,255,255,.72); --sf2: rgba(255,255,255,.88); --sf3: rgba(255,255,255,.96);
+  --bd: rgba(0,20,80,.07); --bd2: rgba(0,20,80,.13); --bd3: rgba(0,20,80,.2);
+  --tx: #091224; --tx2: rgba(20,50,120,.6); --tx3: rgba(20,50,120,.32);
+  --card: rgba(255,255,255,.78); --sbar: rgba(235,240,255,.88); --topbar: rgba(235,240,255,.82);
+  --inp: rgba(0,20,80,.05); --sc: rgba(0,20,80,.1);
+  --sh: 0 8px 32px rgba(0,20,80,.1);
+  --shc: 0 0 0 1px rgba(0,20,80,.06), 0 20px 40px rgba(0,20,80,.08);
+}
+
+/* ── RESETS ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 100%; height: 100%; }
+body {
+  font-family: var(--fh);
+  font-size: 13px;
+  background: var(--bg);
+  color: var(--tx);
+  cursor: none;
+  overflow: hidden;
+  transition: background .5s, color .5s;
+}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar { width: 3px; height: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--sc); border-radius: 3px; }
+
+/* ── CURSOR ── */
+#cursor-dot, #cursor-ring {
+  position: fixed; border-radius: 50%;
+  pointer-events: none; z-index: 9999;
+  transform: translate(-50%, -50%);
+}
+#cursor-dot {
+  width: 7px; height: 7px;
+  background: var(--acc2);
+  box-shadow: 0 0 12px var(--acc), 0 0 24px rgba(232,54,106,.4);
+  transition: width .2s, height .2s;
+}
+#cursor-ring {
+  width: 34px; height: 34px;
+  border: 1.5px solid rgba(232,54,106,.45);
+  transition: width .25s, height .25s, border-color .25s;
+}
+body.cursor-hover #cursor-dot { width: 11px; height: 11px; background: #fff; }
+body.cursor-hover #cursor-ring { width: 50px; height: 50px; border-color: rgba(255,255,255,.35); }
+
+/* ── GLASS CARD ── */
+.glass-card {
+  background: var(--card);
+  backdrop-filter: blur(26px) saturate(155%);
+  -webkit-backdrop-filter: blur(26px) saturate(155%);
+  border: 1px solid var(--bd);
+  border-radius: var(--rl);
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shc);
+  transition: border-color .25s, transform .25s, box-shadow .25s;
+}
+.glass-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.1), transparent);
+}
+.glass-card:not(.no-hover):hover {
+  border-color: var(--bd2);
+  transform: translateY(-2px);
+  box-shadow: var(--shc), 0 6px 20px rgba(0,0,0,.25);
+}
+
+/* ── EDIT MODE — widget pulse ── */
+[data-widget-id] {
+  transition: outline .2s;
+}
+
+/* Subtle shimmer on edit-mode widgets */
+@keyframes editPulse {
+  0%, 100% { outline-color: rgba(59,130,246,.35); }
+  50%       { outline-color: rgba(59,130,246,.65); }
+}
+
+/* ── TICKER ── */
+.ticker-track { animation: tickScroll 32s linear infinite; display: inline-flex; }
+.ticker-track:hover { animation-play-state: paused; }
+@keyframes tickScroll {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ── PANEL ANIMATION ── */
+.panel-enter { animation: panelIn .38s var(--ease); }
+@keyframes panelIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ── RIPPLE ── */
+.ripple {
+  position: fixed; border-radius: 50%;
+  pointer-events: none; z-index: 9998;
+  transform: translate(-50%, -50%);
+  animation: ripOut .7s var(--ease) forwards;
+  border: 1px solid rgba(232,54,106,.35);
+}
+@keyframes ripOut {
+  from { width: 0; height: 0; opacity: .55; }
+  to   { width: 110px; height: 110px; opacity: 0; }
+}
+
+/* ── TABLE ── */
+.data-table { width: 100%; border-collapse: collapse; font-family: var(--fm); font-size: 10px; }
+.data-table th {
+  padding: 8px 10px; text-align: left;
+  color: var(--tx3); font-weight: 600;
+  font-size: 8px; text-transform: uppercase; letter-spacing: .12em;
+  border-bottom: 1px solid var(--bd);
+  background: rgba(0,0,0,.12);
+  position: sticky; top: 0; z-index: 5;
+}
+.data-table td { padding: 7px 10px; border-bottom: 1px solid var(--bd); color: var(--tx2); }
+.data-table tr:hover td { background: var(--sf); color: var(--tx); }
+.data-table .n { text-align: right; font-family: var(--fm); font-weight: 600; }
+
+/* ── HEALTH RING ── */
+.health-ring svg { transform: rotate(-90deg); }
+
+/* ── COPILOT SIDEBAR ── */
+.copilot-sidebar {
+  position: fixed; right: 0; top: 0; bottom: 0;
+  width: 380px; z-index: 200;
+  background: var(--sbar);
+  backdrop-filter: blur(44px) saturate(180%);
+  border-left: 1px solid var(--bd);
+  transform: translateX(100%);
+  transition: transform .38s var(--ease);
+}
+.copilot-sidebar.open { transform: translateX(0); }
+
+/* ── LIVE DOT ── */
+@keyframes livePulse {
+  0%,100% { box-shadow: 0 0 0 0 rgba(16,185,129,.4); }
+  50%      { box-shadow: 0 0 0 5px rgba(16,185,129,0); }
+}
+.live-dot { animation: livePulse 2s infinite; }
+
+/* ── BRAND LOGO ── */
+@keyframes brandPulse {
+  0%,100% { box-shadow: 0 4px 18px rgba(232,54,106,.45); }
+  50%      { box-shadow: 0 4px 26px rgba(232,54,106,.75), 0 0 45px rgba(232,54,106,.28); }
+}
+@keyframes brandShine {
+  0%   { transform: translateX(-100%) rotate(45deg); }
+  100% { transform: translateX(100%) rotate(45deg); }
+}
+.brand-logo { animation: brandPulse 3.5s ease-in-out infinite; }
+.brand-logo::after {
+  content: ''; position: absolute; top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: linear-gradient(45deg, transparent 30%, rgba(255,255,255,.13) 50%, transparent 70%);
+  animation: brandShine 3.5s ease-in-out infinite;
+}
+
+/* ── SHIMMER (skeleton loaders) ── */
+@keyframes shimmer {
+  0%   { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ── BOUNCE (copilot thinking dots) ── */
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-4px); }
+}
+
+/* ═════════════════════════════════════════════════════════════
+   SOTA DRAG AND DROP GRID SYSTEM
+   Overriding react-grid-layout to feel like iOS/Enterprise SaaS
+   ═════════════════════════════════════════════════════════════ */
+
+/* 1. Fluid Layout Transitions */
+.react-grid-layout {
+  /* transition: height 0.3s cubic-bezier(0.16, 1, 0.3, 1); */
+  position: relative; transition: height 200ms ease; 
+}
+
+.react-grid-item {
+  display: block;
+  position: absolute ! important;
+  /* transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), 
+              width 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), 
+              height 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); */
+      /* transition: all 200ms ease; transition-property: left, top;        */
+}
+
+/* 2. Elevation/Ghosting when dragging */
+.react-grid-item.react-draggable-dragging {
+  transition: none !important; /* Prevent stutter while mouse moves */
+  z-index: 100 !important;
+  will-change: left, top;
+  /* transform: scale(1.02) !important;
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4), 0 0 0 2px var(--acc2) !important;
+  backdrop-filter: blur(20px);
+  border-radius: var(--rl); */
+}
+
+/* 3. The "Drop Zone" Placeholder (Ghost) */
+.react-grid-item.react-grid-placeholder {
+  background: rgba(232, 54, 106, 0.15) !important; /* Soft Frammer Pink Glass */
+  border: 2px dashed var(--acc) !important; /* Solid pink border */
+  opacity: 0.6 !important;
+  border-radius: var(--rl);
+  margin: 0!important;
+  z-index: 0 !important;
+  transition: transform 0.15s ease-out;
+}
+
+.widget-container-fill {
+  position: absolute;
+  inset: 0; /* Fills the grid item perfectly */
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+/* 4. Sleek SVG Resize Handle */
+.react-resizable-handle {
+  position: absolute;
+  bottom: 8px;
+  right: 8px;
+  cursor: se-resize;
+  z-index: 100;
+  opacity: 0;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+/* Make it visible and glow in edit mode */
+.grid-edit-mode .react-resizable-handle {
+  opacity: 0.8 !important;
+}
+
+.grid-edit-mode .react-resizable-handle:hover {
+  opacity: 1 !important;
+  transform: scale(1.2);
+}
+
+/* 5. Edit Mode Customizations */
+.grid-edit-mode .react-grid-item:not(.react-draggable-dragging) {
+  animation: gridJiggle 4s infinite ease-in-out;
+}
+
+/* Subtle iOS-style edit mode jiggle */
+@keyframes gridJiggle {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-0.3deg); }
+  75% { transform: rotate(0.3deg); }
+}
+
+/* Make sure child fills parent perfectly */
+.fill-parent {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+}
